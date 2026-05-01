@@ -1,0 +1,32 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Fighter {
+  id        Int      @id @default(autoincrement())
+  name      String
+  weight    Float
+  height    Float
+  reach     Float
+  country   String
+  imageUrl  String?
+  createdAt DateTime @default(now())
+  fights    Fight[]  @relation("fighter")
+  fightAs   Fight[]  @relation("opponent")
+}
+
+model Fight {
+  id          Int      @id @default(autoincrement())
+  fighterId   Int
+  opponentId  Int
+  winnerId    Int?
+  method      String
+  round       Int?
+  date        DateTime
+  fighter     Fighter  @relation("fighter", fields: [fighterId], references: [id])
+  opponent    Fighter  @relation("opponent", fields: [opponentId], references: [id])
+}
