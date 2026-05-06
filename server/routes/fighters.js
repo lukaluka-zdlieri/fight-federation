@@ -1,6 +1,7 @@
 const express = require('express')
 const router = express.Router()
 const prisma = require('../prisma')
+const { requireAuth, requireAdmin } = require('../middleware/auth')
 
 // GET /fighters - ყველა მებრძოლი
 router.get('/', async (req, res) => {
@@ -18,12 +19,8 @@ router.get('/:id', async (req, res) => {
     const fighter = await prisma.fighter.findUnique({
       where: { id: parseInt(req.params.id) },
       include: {
-        fights: {
-          include: { opponent: true }
-        },
-        fightAs: {
-          include: { fighter: true }
-        }
+        fights: { include: { opponent: true } },
+        fightAs: { include: { fighter: true } }
       }
     })
     if (!fighter) return res.status(404).json({ error: 'მებრძოლი ვერ მოიძებნა' })
@@ -33,8 +30,8 @@ router.get('/:id', async (req, res) => {
   }
 })
 
-// POST /fighters - ახალი მებრძოლი
-router.post('/', async (req, res) => {
+// POST /fighters - მხოლოდ admin
+router.post('/', requireAuth, requireAdmin, async (req, res) => {
   try {
     const { name, weight, height, reach, country } = req.body
     const fighter = await prisma.fighter.create({
@@ -46,8 +43,8 @@ router.post('/', async (req, res) => {
   }
 })
 
-// PUT /fighters/:id - მებრძოლის განახლება
-router.put('/:id', async (req, res) => {
+// PUT /fighters/:id - მხოლოდ admin
+router.put('/:id', requireAuth, requireAdmin, async (req, res) => {
   try {
     const { name, weight, height, reach, country } = req.body
     const fighter = await prisma.fighter.update({
@@ -60,8 +57,8 @@ router.put('/:id', async (req, res) => {
   }
 })
 
-// DELETE /fighters/:id - მებრძოლის წაშლა
-router.delete('/:id', async (req, res) => {
+// DELETE /fighters/:id - მხოლოდ admin
+router.delete('/:id', requireAuth, requireAdmin, async (req, res) => {
   try {
     await prisma.fighter.delete({
       where: { id: parseInt(req.params.id) }

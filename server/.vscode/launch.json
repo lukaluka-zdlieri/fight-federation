@@ -1,7 +1,8 @@
 {
     "configurations": [
+        
         {
-            "type": "pwa-node",
+            "type": "node",
             "request": "launch",
             "name": "Prisma Migrate Dev",
             "program": "${workspaceFolder}/node_modules/prisma/build/index.js",

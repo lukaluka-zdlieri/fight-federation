@@ -30,3 +30,10 @@ model Fight {
   fighter     Fighter  @relation("fighter", fields: [fighterId], references: [id])
   opponent    Fighter  @relation("opponent", fields: [opponentId], references: [id])
 }
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  role      String   @default("user")
+  createdAt DateTime @default(now())
+}
